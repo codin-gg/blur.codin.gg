@@ -1,0 +1,17 @@
+{
+  "name": "blur.codin.gg",
+  "short_name": "blur",
+  "description": "100% client-side, air-gapped clipboard screenshot PII redactor.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0D0F11",
+  "theme_color": "#0D0F11",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

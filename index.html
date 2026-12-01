@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="100% client-side, air-gapped clipboard screenshot PII redactor gated on ingest and export by @codin-gg/exif.">
+  <meta name="theme-color" content="#0D0F11">
+  <title>blur.codin.gg — Instant Clipboard Screenshot PII Redactor</title>
+  <link rel="status" href="https://status.codin.gg">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <div id="app" class="workbench" data-has-image="false" data-tool="blackout" data-dragover="false">
+    <header class="topbar" role="banner">
+      <div class="topbar-brand">
+        <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="4" y="4" width="6" height="6" fill="currentColor"/>
+          <line x1="11.5" y1="11.5" x2="15" y2="11.5" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="11.5" y1="14" x2="15" y2="14" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span class="brand-label">CODIN.GG / CLIPBOARD SCREENSHOT PII REDACTOR</span>
+      </div>
+      <nav class="topbar-actions" aria-label="Workspace and external links">
+        <button type="button" id="btn-load-sample" class="top-btn">Load Sample</button>
+        <button type="button" id="btn-reset" class="top-btn" disabled>Reset</button>
+        <a class="top-link" href="https://status.codin.gg" target="_blank" rel="noopener noreferrer">status.codin.gg &#8599;</a>
+        <a class="top-link" href="https://github.com/codin-gg/blur.codin.gg" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </nav>
+    </header>
+
+    <section class="telemetry-bar" aria-label="Air-gap and image telemetry">
+      <div class="telemetry-items">
+        <span class="telemetry-host">blur.codin.gg</span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-chip" data-chip="airgap">AIR-GAP: CONNECT-SRC 'NONE'</span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-kv">CANVAS: <strong id="telemetry-canvas">&mdash;</strong></span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-kv">ZOOM: <strong id="telemetry-zoom">100%</strong></span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-kv">REGIONS: <strong id="telemetry-regions">0</strong></span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-kv">EXIF IN: <strong id="telemetry-exif" data-exif-state="idle">&mdash;</strong></span>
+        <span class="telemetry-sep" aria-hidden="true">&middot;</span>
+        <span class="telemetry-kv">EXPORT: <strong id="telemetry-export">DESTRUCTIVE + 0-EXIF</strong></span>
+      </div>
+      <div class="telemetry-notices" aria-live="polite">
+        <span id="status-toast" class="toast-pill" data-tone="verified" hidden></span>
+      </div>
+    </section>
+
+    <div id="secret-guard-banner" class="secret-guard-bar" data-alert="secret-guard" role="status" aria-live="polite" hidden>
+      <span class="secret-guard-dot" aria-hidden="true"></span>
+      <span class="secret-guard-text">SECURITY NOTE: LIGHT BLURS CAN BE RECONSTRUCTED &mdash; PRESS [1] FOR SOLID BLACKOUT ON KEYS &amp; PASSWORDS</span>
+      <button type="button" id="btn-upgrade-blackout" class="secret-guard-action">Convert to Blackout [1]</button>
+    </div>
+
+    <section id="workbench-toolbar" class="toolbar" role="toolbar" aria-label="Redaction tools and export actions">
+      <div class="tool-group" role="group" aria-label="Redaction and callout modes">
+        <button type="button" class="tool-btn" data-tool-btn="blackout" data-active="true" aria-pressed="true" title="Solid #0A0A0A Blackout (Key: 1)">
+          <kbd>1</kbd><span>BLACKOUT</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool-btn="pixelate" data-active="false" aria-pressed="false" title="Adaptive Coarse Pixelate (Key: 2)">
+          <kbd>2</kbd><span>PIXELATE</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool-btn="blur" data-active="false" aria-pressed="false" title="Quantized 3-Pass Clamped Box Blur (Key: 3)">
+          <kbd>3</kbd><span>BLUR</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool-btn="spotlight" data-active="false" aria-pressed="false" title="Crisp Focus Window + Blurred Surround (Key: 4)">
+          <kbd>4</kbd><span>SPOTLIGHT</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool-btn="arrow" data-active="false" aria-pressed="false" title="Crimson Vector Arrow Callout (Key: 5)">
+          <kbd>5</kbd><span>ARROW</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool-btn="badge" data-active="false" aria-pressed="false" title="Numbered Step Badge Callout (Key: 6)">
+          <kbd>6</kbd><span>BADGE</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="tool-group" role="group" aria-label="History and viewport">
+        <button type="button" id="btn-undo" class="action-btn" disabled title="Undo (⌘Z / Ctrl+Z)">UNDO</button>
+        <button type="button" id="btn-redo" class="action-btn" disabled title="Redo (⇧⌘Z / Ctrl+Y)">REDO</button>
+        <button type="button" id="btn-delete" class="action-btn" disabled title="Delete selected region (Backspace / Delete)">DEL</button>
+        <button type="button" id="btn-zoom-fit" class="action-btn" title="Fit image to viewport (Key: 0)">FIT</button>
+        <button type="button" id="btn-zoom-100" class="action-btn" title="1:1 native pixel zoom">100%</button>
+        <button type="button" id="btn-open-toolbar" class="action-btn" title="Open another local image file">OPEN</button>
+      </div>
+
+      <div class="toolbar-spacer" aria-hidden="true"></div>
+
+      <div class="tool-group export-group" role="group" aria-label="Zero-EXIF flattened export">
+        <label class="visually-hidden" for="export-format">Export format</label>
+        <select id="export-format" class="format-select" aria-label="Export format">
+          <option value="image/png" selected>PNG (LOSSLESS)</option>
+          <option value="image/jpeg">JPEG (0.88)</option>
+          <option value="image/webp" id="opt-webp">WEBP (0.90)</option>
+        </select>
+        <button type="button" id="btn-copy-png" class="export-btn export-primary" title="Copy flattened 0-EXIF PNG to clipboard (⌘C)">
+          <span>COPY PNG</span><kbd>&#8984;C</kbd>
+        </button>
+        <button type="button" id="btn-save" class="export-btn" title="Save flattened 0-EXIF image to disk (⌘S)">
+          <span>SAVE</span><kbd>&#8984;S</kbd>
+        </button>
+      </div>
+    </section>
+
+    <main id="workspace-main" class="workspace-main">
+      <section id="empty-state" class="empty-rail" aria-label="Three-step redaction workflow">
+        <div class="empty-grid">
+          <article class="step-card step-card-drop" id="drop-card" tabindex="0" role="button" aria-label="Paste clipboard screenshot, drop image file, or browse from disk">
+            <div class="step-index">01 // PASTE (&#8984;V) OR DROP IMAGE</div>
+            <p class="step-body">
+              Press <kbd>&#8984;V</kbd> / <kbd>Ctrl+V</kbd> directly from your clipboard, drag a screenshot onto the grid, or select a local file. Raw bytes are audited locally via <code>@codin-gg/exif</code> with zero network I/O.
+            </p>
+            <div class="step-actions">
+              <button type="button" id="btn-browse-file" class="step-cta">Browse Image&hellip;</button>
+              <button type="button" id="btn-empty-sample" class="step-cta step-cta-muted">Try Synthetic Sample</button>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-index">02 // MARK REGIONS (1 BLACKOUT &middot; 2 PIXELATE &middot; 3 BLUR &middot; 4 SPOTLIGHT &middot; 5 ARROW &middot; 6 BADGE)</div>
+            <p class="step-body">
+              Drag directly over emails, API keys, and billing IDs. Blackout zeroes characters before convolution kernels execute, preventing edge bleed and font deconvolution attacks.
+            </p>
+            <div class="step-meta">DEFAULT: 1 // BLACKOUT &middot; 100-STEP UNDO (&#8984;Z) &middot; SPACE+DRAG PAN</div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-index">03 // COPY CLEAN PNG (&#8984;C) OR SAVE</div>
+            <p class="step-body">
+              Flattens to a single irreversible 1:1 pixel layer, strips EXIF/XMP/IPTC/thumbnails/text chunks via <code>scrub()</code>, and asserts <code>verifyClean()</code> before writing to clipboard or disk.
+            </p>
+            <div class="step-meta">GATE: ALLOWORIENTATIONONLY = FALSE &middot; ZERO-METADATA VERIFIED</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="canvas-stage" class="canvas-stage" aria-label="Interactive screenshot redaction canvas">
+        <canvas id="editor-canvas" class="editor-canvas" data-cursor="crosshair" tabindex="0" aria-label="Screenshot redaction canvas"></canvas>
+      </section>
+
+      <div class="drop-overlay" aria-hidden="true">
+        <div class="drop-overlay-box">DROP SCREENSHOT TO AUDIT &amp; REDACT LOCALLY</div>
+      </div>
+    </main>
+
+    <input type="file" id="file-input" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/*">
+
+    <footer class="footer-bar" role="contentinfo">
+      <span>Zero server &middot; Zero tracking &middot; connect-src 'none' &middot; Metadata verified (@codin-gg/exif) &middot; Shortcuts: &#8984;V paste &middot; 1&ndash;6 tools &middot; &#8984;Z undo &middot; &#8984;C copy PNG &middot; &#8984;S save</span>
+    </footer>
+  </div>
+</body>
+</html>
