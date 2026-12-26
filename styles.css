@@ -111,7 +111,9 @@ body {
 }
 
 .brand-mark {
-  color: var(--text-primary);
+  display: block;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 
