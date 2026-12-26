@@ -16,7 +16,7 @@
   "scripts": {
     "sync:exif": "node scripts/sync-exif.mjs",
     "test": "node --test",
-    "serve": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs"
   },
   "dependencies": {}
 }

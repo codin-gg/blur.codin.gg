@@ -47,5 +47,5 @@ npm run sync:exif
 npm test
 
 # Serve locally with strict Content-Security-Policy HTTP headers on http://127.0.0.1:4173
-npm run serve
+npm run start
 ```
