@@ -164,7 +164,7 @@ function buildDirtyPng() {
   const ihdr = buildPngChunk('IHDR', ihdrData);
   const srgb = buildPngChunk('sRGB', new Uint8Array([0]));
   const exif = buildPngChunk('eXIf', buildRichExifTiff({ orientation: 3 }));
-  const text = buildPngChunk('tEXt', ascii('Author\0sarah.chen@example.com'));
+  const text = buildPngChunk('tEXt', ascii('Author\0super.secret@codin.gg'));
   const itxtXmp = buildPngChunk('iTXt', ascii('XML:com.adobe.xmp\0\0\0\0\0<x:xmpmeta/>'));
   const time = buildPngChunk('tIME', new Uint8Array([0x07, 0xea, 12, 1, 10, 30, 0]));
   const idat = buildPngChunk('IDAT', new Uint8Array([0x78, 0x9c, 0x63, 0x00, 0x00, 0x00, 0x02, 0x00, 0x01]));

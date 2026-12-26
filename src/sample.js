@@ -131,7 +131,7 @@ export function injectSyntheticPngMetadata(pngBytes) {
   }
 
   const exifChunk = makePngChunk('eXIf', buildSampleExifTiff());
-  const textChunk = makePngChunk('tEXt', asciiBytes('Author\0sarah.chen@example.com'));
+  const textChunk = makePngChunk('tEXt', asciiBytes('Author\0super.secret@codin.gg'));
 
   const before = pngBytes.subarray(0, iendOffset);
   const after = pngBytes.subarray(iendOffset);
@@ -243,7 +243,7 @@ function paintSampleScene(ctx, width, height) {
   ctx.fillText('PLAN: ENTERPRISE', cardX + 546, cardY + 80);
 
   const rows = [
-    ['BILLING CONTACT', 'sarah.chen@example.com', '#0D1117'],
+    ['BILLING CONTACT', 'super.secret@codin.gg', '#0D1117'],
     ['LIVE SECRET KEY', 'sk_live_9f8a7b6c5d4e', '#B91C1C'],
     ['PAYMENT METHOD', 'VISA •••• 4242   EXP 09/29   CVC 841', '#0D1117'],
     ['CUSTOMER / VAT ID', 'cus_9fL3mP8xQ2vK  ·  DE319402881', '#0D1117'],
@@ -303,9 +303,9 @@ function paintSampleScene(ctx, width, height) {
 
   const termLines = [
     ['#3FB950', '$ ', '#ECEFF4', 'export STRIPE_SECRET_KEY="sk_live_9f8a7b6c5d4e"'],
-    ['#3FB950', '$ ', '#ECEFF4', 'acli billing inspect --owner sarah.chen@example.com'],
+    ['#3FB950', '$ ', '#ECEFF4', 'acli billing inspect --owner super.secret@codin.gg'],
     ['#8B949E', '', '#8B949E', '{'],
-    ['#8B949E', '', '#79C0FF', '  "account_email": "sarah.chen@example.com",'],
+    ['#8B949E', '', '#79C0FF', '  "account_email": "super.secret@codin.gg",'],
     ['#8B949E', '', '#FFA657', '  "api_key_active": "sk_live_9f8a7b6c5d4e",'],
     ['#8B949E', '', '#A5D6FF', '  "billing_address": "742 Evergreen Terrace, Suite 4B",'],
     ['#8B949E', '', '#7EE787', '  "invoice_total_usd": 4280.00,'],
@@ -343,7 +343,7 @@ function canvasToPngBlob(canvas) {
 
 /**
  * Synthesize a crisp 1200x740 mock terminal + SaaS billing screenshot Blob
- * containing PII (`sarah.chen@example.com`, `sk_live_9f8a7b6c5d4e`) and embedded EXIF tags.
+ * containing PII (`super.secret@codin.gg`, `sk_live_9f8a7b6c5d4e`) and embedded EXIF tags.
  * @returns {Promise<File>}
  */
 export async function generateSyntheticSampleFile() {

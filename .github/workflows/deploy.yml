@@ -40,7 +40,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           mkdir -p dist
-          cp index.html styles.css favicon.svg manifest.webmanifest CNAME dist/
+          cp index.html styles.css favicon.svg favicon-32x32.png manifest.webmanifest CNAME dist/
           cp -R src dist/src
 
       - name: Configure GitHub Pages
